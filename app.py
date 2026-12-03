@@ -14,16 +14,25 @@ app = Flask(__name__)
 handler=app
 
 # Check if DATABASE_URL exists in our environment variables (.env)
-if os.getenv("DATABASE_URL"):
-    uri = os.getenv("DATABASE_URL")
-    # Vercel needs postgres:// instead of postgresql:// to work properly
-    if uri.startswith("postgresql://"):
-        pass  # SQLAlchemy expects postgresql://
-    if uri.startswith("postgres://"):
-        uri = uri.replace("postgres://", "postgresql://", 1)
-    app.config['SQLALCHEMY_DATABASE_URI'] = uri
+database_url = os.getenv("DATABASE_URL")
+if database_url:
+    if database_url.startswith("postgresql://"):
+        database_url = database_url.replace(
+            "postgresql://", "postgresql+psycopg://", 1
+        )
+    elif database_url.startswith("postgres://"):
+        database_url = database_url.replace(
+            "postgres://", "postgresql+psycopg://", 1
+        )
+
+    app.config["SQLALCHEMY_DATABASE_URI"] = database_url
+
+elif os.getenv("VERCEL"):
+    raise RuntimeError("DATABASE_URL is missing on Vercel")
+
 else:
-    app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///parkeasy.db'
+    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///parkeasy.db"
+
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'local-dev-only-change-me')
 
