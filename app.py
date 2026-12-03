@@ -8,7 +8,20 @@ import os
 from dotenv import load_dotenv
 load_dotenv()
 firebase_api_key = os.getenv("FIREBASE_API_KEY")
-https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=cb1_5kcr_1_18ed3003a4d940be41affd2a
+
+from dotenv import load_dotenv
+load_dotenv()
+
+firebase_api_key = os.getenv("FIREBASE_API_KEY")
+
+app = Flask(__name__)
+handler = app
+
+@app.context_processor
+def inject_map_config():
+    return {
+        "carto_api_key": os.getenv("CARTO_API_KEY", "cb1_5kcr_1_18ed3003a4d940be41affd2a")
+    }
 
 app = Flask(__name__)
 handler=app
