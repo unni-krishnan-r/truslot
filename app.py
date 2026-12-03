@@ -8,7 +8,7 @@ import os
 from dotenv import load_dotenv
 load_dotenv()
 firebase_api_key = os.getenv("FIREBASE_API_KEY")
-print(firebase_api_key) # Just to test locally that it prints out correctly!
+
 
 app = Flask(__name__)
 handler=app
@@ -18,14 +18,20 @@ if os.getenv("DATABASE_URL"):
     uri = os.getenv("DATABASE_URL")
     # Vercel needs postgres:// instead of postgresql:// to work properly
     if uri.startswith("postgresql://"):
-        uri = uri.replace("postgresql://", "postgres://", 1)
+        pass  # SQLAlchemy expects postgresql://
+    if uri.startswith("postgres://"):
+        uri = uri.replace("postgres://", "postgresql://", 1)
     app.config['SQLALCHEMY_DATABASE_URI'] = uri
 else:
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///parkeasy.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-app.config['SECRET_KEY'] = 'parkeasy_secret_key'
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'local-dev-only-change-me')
 
 db.init_app(app)
+
+# Initialize database tables for a new deployment (not a migration system).
+with app.app_context():
+    db.create_all()
 
 # --- Helpers ---
 def get_current_user_id():
